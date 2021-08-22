@@ -10,7 +10,7 @@
 - やけっぱちにならず最終スコアをつけた形で終わりたい、再起動試験もやりたい
 
 ### 実際にやったこと
-スコアの時系列などは　https://github.com/motomizuki/isucon11q/issues/1　に載せています
+スコアの時系列などは　[issue#1](https://github.com/motomizuki/isucon11q/issues/1)　に載せています。
 ### やれなかったこと
 
 ### 反省点
