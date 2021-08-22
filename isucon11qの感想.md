@@ -25,9 +25,34 @@ DB専用インスタンスを割り当てるための作業を実施しました
 - isuconアカウントをどのipからでも受け付けるように修正
 - slow query logの有効化
 
-#### 11:00 ~ 12:00
+#### 11:00 ~ 14:00
 - 専用DBの状態でベンチマーク実行 (Score: 7767)
+- Memoryなどに余裕があったので、 query cacheやバッファプールの拡張を実施 (Score: 8367)
 
+アプリコードの確認やprofiler結果の確認、slow query logからボトルネック探しを実施
+
+- DBのcpuが張り付き続けていたのでindexを貼っていく作業
+- isu_condition tableにindex追加 (Score: 24766)
+- isu tableにindex追加
+
+indexを貼った結果アプリインスタンスのCPUも高くなってきたので、アプリの分割を検討しました。  
+お手軽にできそうなbase urlを変更する方法で更新と参照を分けることに
+
+- base_urlを変更し03を更新形専用のインスタンスに (Score: 28640)
+
+#### 14:00 ~ 17:00
+slow queryの閾値を高めに設定 + `log_queries_not_using_indexes` を併用することで、  
+つけ忘れのindexがないかを確認しました。
+- indexの漏れを見つけたので追加 (Score:  30950)
+
+この辺りからindexを使用した上で100msかかるqueryなどがslow query logで目立つようになったため
+本格的にコードを確認するようにしました。
+DBからガバッととってコードでlimitをかけるケースが見受けられたので、  
+適切に`where`での絞り込みや`limit`をつけて帯域を削減していく作戦を取りました。
+
+- グラフの表示では1日分しか不要なのにすべてのデータを取得していた [2f2085](https://github.com/motomizuki/isucon11q/commit/2f20851d026dbc1d6f3eb01c23324a810c0a43e7) (スコアあんまり変わらず)
+- trendでは最新の1件しか不要なのにすべてのデータを取得していた [139aa6c](https://github.com/motomizuki/isucon11q/commit/139aa6c97e3b65af8e8855852700e0e6c0dfa9d0) (Score: 38991)
+  - 本当はn + 1も対応したかったのですが、window関数を駆使する必要があるのと仕様的にcacheできそうなものだったので n + 1の解決は後回しに(結局間に合わず)
 ### やれなかったこと
 
 ### 反省点
